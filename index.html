@@ -4,14 +4,14 @@
 <title>Wybierz swoją jedenastkę</title>
 <style>
 :root{--ac:#ffd54a}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#012e85,#00379f) fixed;color:#fff;font:15px system-ui,sans-serif}
+*{box-sizing:border-box}html{background:linear-gradient(#002f86 0,#00309a 650px,#0035ad 1300px,#0035ad);min-height:100%}body{margin:0;min-height:100vh;color:#fff;font:15px system-ui,sans-serif}
 h1{text-align:center;margin:16px 8px 4px}p.sub{text-align:center;margin:0 0 8px;opacity:.8}
-#pitch{position:relative;max-width:1000px;aspect-ratio:1456/819;margin:0 auto;background:url(pitch.jpg) center/100% 100% no-repeat;container-type:inline-size}
+#pitch{position:relative;max-width:1000px;aspect-ratio:1456/819;margin:0 auto;background:url(pitch.jpg) center/100% 100% no-repeat;container-type:inline-size;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 6%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 6%,#000 88%,transparent);mask-composite:intersect}
 .slot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;touch-action:none}
 .slot .cd{height:11.8cqw;width:auto;display:block;filter:drop-shadow(0 3px 5px #0007)}
 .slot.on .cd{filter:drop-shadow(0 0 6px var(--ac))}.slot.ok .cd{filter:drop-shadow(0 0 8px #7dffa0)}
-.rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{width:8.6cqw;height:10.6cqw;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;font-size:3cqw;color:#fff8;border:2px solid transparent}
-.slot:hover .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#ffffff1f}.slot.on .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#ffd54a40;border-color:var(--ac)}.slot.ok .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#7dffa044;border-color:#7dffa0}
+.rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}
+.empty{width:8.6cqw;height:10.6cqw;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;font-size:3cqw;color:#fff8;border:2px solid transparent}.slot:hover .empty{background:#ffffff1f}.slot.on .empty{background:#ffd54a40;border-color:var(--ac)}.slot.ok .empty{background:#7dffa044;border-color:#7dffa0}
 #bar{text-align:center;margin:10px}button{background:var(--ac);border:0;padding:10px 22px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.4}
 #panel,#res{max-width:1000px;margin:10px auto;padding:0 10px}#hint{text-align:center;opacity:.8;margin-bottom:6px}
 #list{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x proximity}
@@ -29,7 +29,7 @@ h1{text-align:center;margin:16px 8px 4px}p.sub{text-align:center;margin:0 0 8px;
 <script>
 const SL={ST1:[35.4,17.5,'att'],ST2:[50,14.9,'att'],ST3:[64.6,17.5,'att'],M1:[35.7,39.9,'mid'],M2:[50,41,'mid'],M3:[64.6,39.9,'mid'],
 D1:[25.3,60.1,'def'],D2:[39.6,65,'def'],D3:[60.4,65,'def'],D4:[74.7,60.1,'def'],GK1:[50,78.3,'gk']};
-let C=[],byId={},pick={},cur=null;
+let C=[],byId={},pick={},cur=null,voted=false;try{voted=!!localStorage.fcvoted}catch(e){}
 const $=s=>document.querySelector(s),pitch=$('#pitch');
 const save=()=>{try{localStorage.fcpick=JSON.stringify(pick)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -39,7 +39,7 @@ function draw(){pitch.innerHTML='';for(const k in SL){const[x,y]=SL[k],c=byId[pi
  d.innerHTML=c?img(c)+'<button class="rm" title="Usuń kartę">×</button>':'<div class="empty">+</div>';
  if(c)d.querySelector('.rm').onclick=ev=>{ev.stopPropagation();delete pick[k];save();draw();list()};
  d.onclick=()=>{cur=k;draw();list()};pitch.appendChild(d)}
- $('#send').disabled=Object.keys(pick).length<11}
+ $('#send').disabled=voted||Object.keys(pick).length<11;if(voted)$('#st').textContent='Już zagłosowałeś/aś.'}
 function list(){if(!cur){$('#list').innerHTML='';return}const L=$('#list'),sx=L.scrollLeft,g=SL[cur][2],used=new Set(Object.values(pick));
  const a=C.filter(c=>c.group===g).sort((a,b)=>(b.ovr||0)-(a.ovr||0));
  $('#hint').textContent=a.length?'Przeciągnij kartę na boisko lub kliknij ją. Lista przesuwa się poziomo.':(C.length?'Brak kart.':'Brak kart – dodaj je w panelu admina.');
@@ -63,8 +63,8 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const pk=e.targ
   else if(src.type==='list'&&ev.type==='pointerup'&&cur&&!pk.classList.contains('used')){pick[cur]=src.id;save();
    cur=Object.keys(SL).find(k=>SL[k][2]===SL[cur][2]&&!pick[k])||null;if(!cur){$('#hint').textContent='Kliknij kolejną pozycję.'}draw();list()}};
  window.addEventListener('pointermove',mv,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)});
-$('#send').onclick=async()=>{$('#send').disabled=true;try{const r=await fetch('/api/vote',{method:'POST',body:JSON.stringify(pick)});if(!r.ok)throw 0;$('#st').textContent='Dzięki za głos!';results()}catch(e){$('#st').textContent='Nie udało się wysłać głosu.';$('#send').disabled=false}};
-async function results(){try{const j=await(await fetch('/api/vote')).json();let h=`<h2>Wyniki (${j.total} głosów)</h2>`;
+$('#send').onclick=async()=>{$('#send').disabled=true;try{const r=await fetch('/api/vote',{method:'POST',body:JSON.stringify(pick)});if(r.status===409){voted=true;draw();results();return}if(!r.ok)throw 0;voted=true;try{localStorage.fcvoted=1}catch(e){}draw();$('#st').textContent='Dzięki za głos!';results()}catch(e){$('#st').textContent='Nie udało się wysłać głosu.';$('#send').disabled=false}};
+async function results(){try{const j=await(await fetch('/api/vote')).json();if(j.voted&&!voted){voted=true;try{localStorage.fcvoted=1}catch(e){}draw()}let h=`<h2>Wyniki (${j.total} głosów)</h2>`;
  for(const[g,n,m]of[['ST','Napastnicy',3],['M','Pomocnicy',3],['D','Obrońcy',4],['GK','Bramkarz',1]]){const t=Object.entries(j.tally[g]||{}).filter(([id])=>byId[id]).sort((a,b)=>b[1]-a[1]).slice(0,m);
  if(t.length)h+=`<h3>${n}</h3><div class="rg">${t.map(([id,c])=>`<div class="rc">${img(byId[id],'')}<b>${c}</b></div>`).join('')}</div>`}
  $('#res').innerHTML=h}catch(e){}}
