@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FC 27 – Wybierz swoją jedenastkę</title>
+<style>
+:root{--bg:#06257a;--tx:#fff;--card:#0b3fc4;--ac:#ffd54a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+h1{text-align:center;margin:16px 8px 4px}p.sub{text-align:center;margin:0 0 12px;opacity:.8}
+#pitch{position:relative;max-width:760px;aspect-ratio:16/10;margin:0 auto;background:linear-gradient(#0a3fc0,#4b8dff);border:2px solid #fff6;border-radius:10px}
+.slot{position:absolute;width:13%;aspect-ratio:3/4;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:8px 8px 40% 40%/8px 8px 25% 25%;background:#0b3fc499;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(8px,1.6vw,13px);text-align:center;padding:2px;line-height:1.15}
+.slot.on{outline:3px solid var(--ac)}.slot.f{background:linear-gradient(#e8c25a,#9c7a1f);color:#111;border-color:#fff}
+.slot b{font-size:1.6em}.slot small{opacity:.8}
+#panel{max-width:760px;margin:14px auto;padding:0 10px}
+#q{width:100%;padding:10px;border-radius:8px;border:0;font-size:16px;margin-bottom:8px}
+#list{display:grid;gap:6px}
+.row{display:flex;gap:10px;align-items:center;background:#ffffff1c;padding:8px 10px;border-radius:8px;cursor:pointer}
+.row:hover{background:#ffffff38}.row .o{font-weight:700;font-size:18px;width:32px;color:var(--ac)}.row .p{width:36px;opacity:.8}
+.row .m{flex:1}.row .m small{display:block;opacity:.7}.row.used{opacity:.4}
+#bar{text-align:center;margin:12px}button{background:var(--ac);border:0;padding:10px 22px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.4}
+#res{max-width:760px;margin:0 auto 30px;padding:0 10px}#hint{text-align:center;opacity:.8}
+</style></head><body>
+<h1>Wybierz swoją jedenastkę FC 27</h1><p class="sub">Formacja 4-3-3 · tylko piłkarze męscy 75+ OVR</p>
+<div id="pitch"></div>
+<div id="bar"><button id="send" disabled>Zagłosuj</button> <span id="st"></span></div>
+<div id="panel"><div id="hint">Kliknij pozycję na boisku, aby wybrać zawodnika.</div>
+<input id="q" placeholder="Szukaj piłkarza…" hidden><div id="list"></div></div>
+<div id="res"></div>
+<script>
+const SL={ // id:[x%,y%,grupa]
+ST1:[18,16,'att'],ST2:[50,14,'att'],ST3:[82,16,'att'],
+M1:[22,40,'mid'],M2:[50,41,'mid'],M3:[78,40,'mid'],
+D1:[10,64,'def'],D2:[32,67,'def'],D3:[66,67,'def'],D4:[90,64,'def'],
+GK1:[50,88,'gk']};
+const POS={gk:['GK'],def:['LB','CB','RB'],mid:['CM','CDM','CAM'],att:['ST','CF','LW','RW','LM','RM']};
+let P=[],byId={},pick={},cur=null;
+const $=s=>document.querySelector(s),pitch=$('#pitch');
+const save=()=>{try{localStorage.fc27=JSON.stringify(pick)}catch(e){}};
+function draw(){pitch.innerHTML='';for(const k in SL){const[x,y]=SL[k],p=byId[pick[k]];
+ const d=document.createElement('div');d.className='slot'+(p?' f':'')+(cur===k?' on':'');d.style.left=x+'%';d.style.top=y+'%';
+ d.innerHTML=p?`<b>${p.o}</b><span>${p.p}</span><span>${p.n}</span><small>${p.c}</small>`:'+';
+ d.onclick=()=>{cur=k;$('#q').hidden=false;$('#q').value='';draw();list()};pitch.appendChild(d)}
+ $('#send').disabled=Object.keys(pick).length<11}
+function list(){if(!cur)return;const g=SL[cur][2],q=$('#q').value.toLowerCase().trim(),used=new Set(Object.values(pick));
+ const a=P.filter(p=>POS[g].includes(p.p)&&(!q||(p.n+' '+p.c+' '+p.nat).toLowerCase().includes(q))).slice(0,150);
+ $('#hint').textContent=a.length?'':'Brak wyników.';
+ $('#list').innerHTML=a.map(p=>`<div class="row${used.has(p.id)&&pick[cur]!==p.id?' used':''}" data-id="${p.id}"><span class="o">${p.o}</span><span class="p">${p.p}</span><span class="m">${p.n}<small>${p.c} · ${p.nat}</small></span></div>`).join('')}
+$('#list').onclick=e=>{const r=e.target.closest('.row');if(!r||r.classList.contains('used'))return;pick[cur]=+r.dataset.id;save();cur=null;$('#q').hidden=true;$('#list').innerHTML='';$('#hint').textContent='Kliknij kolejną pozycję.';draw()};
+$('#q').oninput=list;
+$('#send').onclick=async()=>{$('#send').disabled=true;try{const r=await fetch('/api/vote',{method:'POST',body:JSON.stringify(pick)});if(!r.ok)throw 0;$('#st').textContent='Dzięki za głos!';results()}catch(e){$('#st').textContent='Nie udało się wysłać głosu.';$('#send').disabled=false}};
+async function results(){try{const j=await(await fetch('/api/vote')).json();let h=`<h2>Wyniki (${j.total} głosów)</h2>`;
+ for(const[g,n]of[['ST','Napastnicy'],['M','Pomocnicy'],['D','Obrońcy'],['GK','Bramkarz']]){const t=j.tally[g]||{};
+ h+=`<h3>${n}</h3>`+Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,{ST:3,M:3,D:4,GK:1}[g]).map(([id,c])=>`<div class="row"><span class="o">${c}</span><span class="m">${byId[id]?.n||id}</span></div>`).join('')}
+ $('#res').innerHTML=h}catch(e){}}
+fetch('players.json').then(r=>r.json()).then(d=>{P=d;d.forEach(p=>byId[p.id]=p);try{pick=JSON.parse(localStorage.fc27||'{}')}catch(e){}draw();results()});
+</script></body></html>
