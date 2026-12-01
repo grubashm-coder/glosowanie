@@ -1,0 +1,46 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel admina</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#012e85;color:#fff;font:15px system-ui,sans-serif;padding:16px}main{max-width:900px;margin:0 auto}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:0}button{background:#ffd54a;font-weight:700;cursor:pointer}button.d{background:#ff6b6b}
+.box{background:#ffffff1c;padding:14px;border-radius:10px;margin-bottom:14px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ffffff14;border-radius:10px;padding:8px;margin-top:8px}
+.it img{height:90px}.it input[type=text]{flex:1;min-width:140px}.it input[type=number]{width:70px}#msg{margin-left:6px;opacity:.9}
+</style></head><body><main>
+<h1>Panel admina</h1>
+<div id="login" class="box"><div class="bar"><input id="pw" type="password" placeholder="Hasło"><button id="go">Zaloguj</button><span id="lm"></span></div></div>
+<div id="app" hidden>
+ <div class="box"><b>Dodaj karty</b><p>Wybierz jeden lub wiele obrazków kart (najlepiej PNG/WebP z przezroczystymi rogami). Wszystkie dostaną wybraną grupę, nazwę możesz poprawić poniżej.</p>
+ <div class="bar"><input id="f" type="file" accept="image/*" multiple>
+ <select id="g"><option value="gk">Bramkarz</option><option value="def">Obrońca</option><option value="mid">Pomocnik</option><option value="att">Napastnik</option></select>
+ <button id="up">Wgraj</button><span id="msg"></span></div></div>
+ <div class="box"><b>Karty (<span id="n">0</span>)</b><div id="list"></div></div>
+ <p><a href="/" style="color:#ffd54a">← do strony głosowania</a></p>
+</div></main>
+<script>
+const $=s=>document.querySelector(s);let pw=sessionStorage.pw||'';
+const GN={gk:'Bramkarz',def:'Obrońca',mid:'Pomocnik',att:'Napastnik'};
+const api=(path,o={})=>fetch('/api/cards'+path,{...o,headers:{...(o.headers||{}),'x-admin-password':pw}});
+async function enter(){const r=await api('/auth',{method:'POST'});
+ if(!r.ok){$('#lm').textContent=(await r.json().catch(()=>({}))).error||'Błąd';return false}
+ sessionStorage.pw=pw;$('#login').hidden=true;$('#app').hidden=false;load();return true}
+$('#go').onclick=()=>{pw=$('#pw').value;enter()};$('#pw').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+if(pw)enter();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){const c=await(await fetch('/api/cards')).json();$('#n').textContent=c.length;
+ $('#list').innerHTML=c.map(x=>`<div class="it" data-id="${x.id}"><img src="/api/cards/${x.id}/img">
+ <input type="text" class="nm" value="${esc(x.name)}" placeholder="Nazwa">
+ <select class="gr">${Object.entries(GN).map(([k,v])=>`<option value="${k}"${k===x.group?' selected':''}>${v}</option>`).join('')}</select>
+ <input type="number" class="ov" value="${x.ovr||''}" placeholder="OVR" title="Do sortowania (większy = wyżej)">
+ <button class="sv">Zapisz</button><button class="d dl">Usuń</button></div>`).join('')}
+$('#list').onclick=async e=>{const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id;
+ if(e.target.classList.contains('sv')){const r=await api('/'+id,{method:'PATCH',body:JSON.stringify({name:it.querySelector('.nm').value,group:it.querySelector('.gr').value,ovr:it.querySelector('.ov').value||0})});e.target.textContent=r.ok?'Zapisano ✓':'Błąd';setTimeout(()=>e.target.textContent='Zapisz',1500)}
+ if(e.target.classList.contains('dl')&&confirm('Usunąć kartę?')){await api('/'+id,{method:'DELETE'});load()}};
+async function shrink(f){const b=await createImageBitmap(f),s=Math.min(1,600/b.width),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+ c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/webp',.92))}
+$('#up').onclick=async()=>{const fs=[...$('#f').files];if(!fs.length)return;$('#up').disabled=true;let ok=0;
+ for(const f of fs){$('#msg').textContent=`Wgrywam ${ok+1}/${fs.length}…`;
+  try{const fd=new FormData();fd.append('file',await shrink(f),'card.webp');fd.append('group',$('#g').value);fd.append('name',f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '));
+   const r=await api('',{method:'POST',body:fd});if(r.ok)ok++}catch(e){}}
+ $('#msg').textContent=`Dodano ${ok}/${fs.length}`;$('#f').value='';$('#up').disabled=false;load()};
+</script></body></html>

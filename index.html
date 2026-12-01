@@ -1,88 +1,73 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC 27 – Wybierz swoją jedenastkę</title>
+<title>Wybierz swoją jedenastkę</title>
 <style>
-:root{--bg:#012e85;--tx:#fff;--card:#0b3fc4;--ac:#ffd54a}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#012e85,#00379f) fixed;color:var(--tx);font:15px system-ui,sans-serif}
-h1{text-align:center;margin:16px 8px 4px}p.sub{text-align:center;margin:0 0 12px;opacity:.8}
-#pitch{position:relative;max-width:1000px;aspect-ratio:1672/941;margin:0 auto;background:url(pitch.jpg) center/100% 100% no-repeat;container-type:inline-size}
-.slot{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
-.slot .card{font-size:.9cqw}.slot.on .card,.slot.ok .card{filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 3px 5px #0007)}.slot.ok .card{filter:drop-shadow(0 0 8px #7dffa0)}
-.empty{width:10em;height:15.15em;font-size:.9cqw;border-radius:1.2em;display:flex;align-items:center;justify-content:center;font-size:3cqw;color:#fff8;border:2px solid transparent}.slot:hover .empty{background:#ffffff1f}.slot.on .empty{background:#ffd54a40;border-color:var(--ac)}.slot.ok .empty{background:#7dffa044;border-color:#7dffa0}
-.slot .st,.slot .ft,.slot .alt{display:none}@container(max-width:520px){.slot .nm{display:none}}
-.card{width:10em;height:15.15em;font-size:14px;position:relative;background:url(card-gold.png) center/100% 100% no-repeat;color:#3a2a05;filter:drop-shadow(0 3px 5px #0007);text-align:center}
-.card .ro{position:absolute;left:1.6em;top:2.3em;line-height:1}.card .ro b{display:block;font-size:2em}.card .ro span{font-weight:700;font-size:1em}
-.card .alt{position:absolute;right:1.5em;top:2.4em;font-size:.7em;font-weight:700;display:flex;flex-direction:column;gap:.2em}
-.card .alt i{font-style:normal;background:#3a2a0533;border-radius:.4em;padding:0 .4em}
-.card .ph{position:absolute;left:2.4em;right:2.4em;top:2.2em;height:7.4em;object-fit:contain;object-position:bottom}
-.card .nm{position:absolute;left:0;right:0;top:9.9em;font-weight:800;font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .4em;border-bottom:1px solid #3a2a0555;margin:0 .8em;padding-bottom:.15em}
-.card .st{position:absolute;left:1.2em;right:1.2em;top:11.7em;display:flex;justify-content:space-around;font-size:.62em;font-weight:700}
-.card .st span{display:flex;flex-direction:column;line-height:1.3}.card .st b{font-size:1.3em}
-.card .ft{position:absolute;left:.4em;right:.4em;bottom:1.7em;font-size:.6em;line-height:1.2;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:12px;justify-items:center}
-.card,.card img{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}.slot{touch-action:none}.pk{cursor:grab;transition:transform .1s}.pk:hover{transform:scale(1.05)}.pk.used{opacity:.35;cursor:not-allowed}
-#panel{font-size:14px;max-width:1000px;margin:14px auto;padding:0 10px}
-#q{width:100%;padding:10px;border-radius:8px;border:0;font-size:16px;margin-bottom:8px}
-#list{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x proximity}#list .pk{flex:0 0 auto;touch-action:pan-x;scroll-snap-align:start}
-.row{display:flex;gap:10px;align-items:center;background:#ffffff1c;padding:8px 10px;border-radius:8px;cursor:pointer}
-.row:hover{background:#ffffff38}.row .o{font-weight:700;font-size:18px;width:32px;color:var(--ac)}.row .p{width:36px;opacity:.8}
-.row .m{flex:1}.row .m small{display:block;opacity:.7}.row.used{opacity:.4}
-#bar{text-align:center;margin:12px}button{background:var(--ac);border:0;padding:10px 22px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.4}
-#res{max-width:1000px;margin:0 auto 30px;padding:0 10px}#hint{text-align:center;opacity:.8}
-.ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%) scale(1.08);opacity:.92;font-size:14px}.slot.ok .card,.slot.ok .empty{outline:3px dashed #7dffa0}</style></head><body>
-<h1>Wybierz swoją jedenastkę FC 27</h1><p class="sub">Formacja 4-3-3 · tylko piłkarze męscy 75+ OVR</p>
+:root{--ac:#ffd54a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#012e85,#00379f) fixed;color:#fff;font:15px system-ui,sans-serif}
+h1{text-align:center;margin:16px 8px 4px}p.sub{text-align:center;margin:0 0 8px;opacity:.8}
+#pitch{position:relative;max-width:1000px;aspect-ratio:1456/819;margin:0 auto;background:url(pitch.jpg) center/100% 100% no-repeat;container-type:inline-size}
+.slot{position:absolute;transform:translate(-50%,-50%);cursor:pointer;touch-action:none}
+.slot .cd{height:11.8cqw;width:auto;display:block;filter:drop-shadow(0 3px 5px #0007)}
+.slot.on .cd{filter:drop-shadow(0 0 6px var(--ac))}.slot.ok .cd{filter:drop-shadow(0 0 8px #7dffa0)}
+.rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{width:8.6cqw;height:10.6cqw;border-radius:1.2cqw;display:flex;align-items:center;justify-content:center;font-size:3cqw;color:#fff8;border:2px solid transparent}
+.slot:hover .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#ffffff1f}.slot.on .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#ffd54a40;border-color:var(--ac)}.slot.ok .rm{position:absolute;top:-.8cqw;right:-.8cqw;width:max(18px,2.4cqw);height:max(18px,2.4cqw);padding:0;border-radius:50%;background:#ff4d4d;color:#fff;font-size:max(14px,1.8cqw);line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008;z-index:2}.empty{background:#7dffa044;border-color:#7dffa0}
+#bar{text-align:center;margin:10px}button{background:var(--ac);border:0;padding:10px 22px;border-radius:8px;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.4}
+#panel,#res{max-width:1000px;margin:10px auto;padding:0 10px}#hint{text-align:center;opacity:.8;margin-bottom:6px}
+#list{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x proximity}
+.pk{flex:0 0 auto;cursor:grab;touch-action:pan-x;scroll-snap-align:start;transition:transform .1s}.pk:hover{transform:scale(1.04)}.pk.used{opacity:.35;cursor:not-allowed}
+.pk img{height:230px;width:auto;display:block}.pk,.slot,.ghost{user-select:none;-webkit-user-select:none}img{-webkit-user-drag:none}
+.ghost{position:fixed;pointer-events:none;z-index:99;transform:translate(-50%,-50%) scale(1.08);opacity:.92}.ghost img{height:200px;display:block}
+.rg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.rc{text-align:center}.rc img{height:110px;display:block}
+</style></head><body>
+<h1>Wybierz swoją jedenastkę</h1><p class="sub">Kliknij pozycję na boisku, potem przeciągnij kartę z listy na boisko.</p>
 <div id="pitch"></div>
 <div id="bar"><button id="send" disabled>Zagłosuj</button> <span id="st"></span></div>
 <div id="panel"><div id="hint">Kliknij pozycję na boisku, aby wybrać zawodnika.</div>
-<input id="q" placeholder="Szukaj piłkarza…" hidden><div id="list"></div></div>
+<div id="list"></div></div>
 <div id="res"></div>
 <script>
-const IMG=id=>`https://ratings-images-prod.pulse.ea.com/FC26/full/player-portraits/p${id}.png`; // zmień, jeśli masz inne źródło zdjęć
-const SL={ST1:[35.3,17.5,'att'],ST2:[50,15,'att'],ST3:[64.6,17.5,'att'],M1:[35.7,39.9,'mid'],M2:[50,41.1,'mid'],M3:[64.5,39.9,'mid'],D1:[25.4,60,'def'],D2:[39.7,64.8,'def'],D3:[60.4,64.8,'def'],D4:[74.8,60,'def'],GK1:[50,78.4,'gk']};
-const POS={gk:['GK'],def:['LB','CB','RB'],mid:['CM','CDM','CAM'],att:['ST','CF','LW','RW','LM','RM']};
-let P=[],byId={},pick={},cur=null;
+const SL={ST1:[35.4,17.5,'att'],ST2:[50,14.9,'att'],ST3:[64.6,17.5,'att'],M1:[35.7,39.9,'mid'],M2:[50,41,'mid'],M3:[64.6,39.9,'mid'],
+D1:[25.3,60.1,'def'],D2:[39.6,65,'def'],D3:[60.4,65,'def'],D4:[74.7,60.1,'def'],GK1:[50,78.3,'gk']};
+let C=[],byId={},pick={},cur=null;
 const $=s=>document.querySelector(s),pitch=$('#pitch');
-const save=()=>{try{localStorage.fc27=JSON.stringify(pick)}catch(e){}};
+const save=()=>{try{localStorage.fcpick=JSON.stringify(pick)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function card(p){const L=p.p==='GK'?['DIV','HAN','KIC','REF','SPE','POS']:['PAC','SHO','PAS','DRI','DEF','PHY'];
- return `<div class="card"><div class="ro"><b>${p.o}</b><span>${p.p}</span></div><div class="alt">${p.a.split(' ').filter(Boolean).slice(0,3).map(x=>`<i>${x}</i>`).join('')}</div>
- <img class="ph" draggable="false" src="${IMG(p.id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><div class="nm">${esc(p.n)}</div>
- <div class="st">${L.map((l,i)=>`<span>${l}<b>${p.s[i]}</b></span>`).join('')}</div><div class="ft">${esc(p.nat)}<br>${esc(p.c)}</div></div>`}
-function draw(){pitch.innerHTML='';for(const k in SL){const[x,y]=SL[k],p=byId[pick[k]];
+const img=(c,cl='cd')=>`<img class="${cl}" draggable="false" src="/api/cards/${c.id}/img" alt="${esc(c.name)}" title="${esc(c.name)}">`;
+function draw(){pitch.innerHTML='';for(const k in SL){const[x,y]=SL[k],c=byId[pick[k]];
  const d=document.createElement('div');d.className='slot'+(cur===k?' on':'');d.style.left=x+'%';d.style.top=y+'%';d.dataset.k=k;
- d.innerHTML=p?card(p):'<div class="empty">+</div>';
- d.onclick=()=>{cur=k;$('#q').hidden=false;$('#q').value='';draw();list()};pitch.appendChild(d)}
+ d.innerHTML=c?img(c)+'<button class="rm" title="Usuń kartę">×</button>':'<div class="empty">+</div>';
+ if(c)d.querySelector('.rm').onclick=ev=>{ev.stopPropagation();delete pick[k];save();draw();list()};
+ d.onclick=()=>{cur=k;draw();list()};pitch.appendChild(d)}
  $('#send').disabled=Object.keys(pick).length<11}
-function list(){if(!cur){$('#list').innerHTML='';return}const L=$('#list'),sx=L.scrollLeft,g=SL[cur][2],q=$('#q').value.toLowerCase().trim(),used=new Set(Object.values(pick));
- const a=P.filter(p=>POS[g].includes(p.p)&&(!q||(p.n+' '+p.c+' '+p.nat).toLowerCase().includes(q))).slice(0,300);
- $('#hint').textContent=a.length?'Przeciągnij kartę na boisko lub kliknij ją. Lista przesuwa się poziomo.':'Brak wyników.';
- L.innerHTML=a.map(p=>`<div class="pk${used.has(p.id)?' used':''}" data-id="${p.id}">${card(p)}</div>`).join('');L.scrollLeft=sx}
-const gOf=pos=>Object.keys(POS).find(g=>POS[g].includes(pos));
-function put(src,tk){const id=src.id,g=gOf(byId[id].p);if(!tk||SL[tk][2]!==g)return;
- if(src.type==='list'){if(Object.entries(pick).some(([k,v])=>v===id&&k!==tk))return;pick[tk]=id}
- else{if(src.k===tk)return;const o=pick[tk];pick[tk]=id;o?pick[src.k]=o:delete pick[src.k]}
+function list(){if(!cur){$('#list').innerHTML='';return}const L=$('#list'),sx=L.scrollLeft,g=SL[cur][2],used=new Set(Object.values(pick));
+ const a=C.filter(c=>c.group===g).sort((a,b)=>(b.ovr||0)-(a.ovr||0));
+ $('#hint').textContent=a.length?'Przeciągnij kartę na boisko lub kliknij ją. Lista przesuwa się poziomo.':(C.length?'Brak kart.':'Brak kart – dodaj je w panelu admina.');
+ L.innerHTML=a.map(c=>`<div class="pk${used.has(c.id)?' used':''}" data-id="${c.id}">${img(c,'')}</div>`).join('');L.scrollLeft=sx}
+function put(src,tk){const g=byId[src.id].group;if(!tk||SL[tk][2]!==g)return;
+ if(src.type==='list'){if(Object.entries(pick).some(([k,v])=>v===src.id&&k!==tk))return;pick[tk]=src.id}
+ else{if(src.k===tk)return;const o=pick[tk];pick[tk]=src.id;o?pick[src.k]=o:delete pick[src.k]}
  save();draw();list()}
 $('#list').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const pk=e.target.closest('.pk'),sl=e.target.closest('.slot');
- const src=pk?{type:'list',id:+pk.dataset.id}:(sl&&pick[sl.dataset.k]?{type:'slot',k:sl.dataset.k,id:pick[sl.dataset.k]}:null);if(!src)return;
- const x0=e.clientX,y0=e.clientY,g=gOf(byId[src.id].p);let gh=null;
- const mv=ev=>{if(!gh&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){gh=document.createElement('div');gh.className='ghost';gh.innerHTML=card(byId[src.id]);document.body.appendChild(gh);
+ const src=pk?{type:'list',id:pk.dataset.id}:(sl&&pick[sl.dataset.k]?{type:'slot',k:sl.dataset.k,id:pick[sl.dataset.k]}:null);if(!src)return;
+ const x0=e.clientX,y0=e.clientY,g=byId[src.id].group;let gh=null;
+ const mv=ev=>{if(!gh&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>6){gh=document.createElement('div');gh.className='ghost';gh.innerHTML=img(byId[src.id],'');document.body.appendChild(gh);
    document.querySelectorAll('.slot').forEach(s=>SL[s.dataset.k][2]===g&&s.classList.add('ok'))}
   if(gh){gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px';ev.preventDefault()}};
  const end=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
   document.querySelectorAll('.slot.ok').forEach(s=>s.classList.remove('ok'));
-  if(gh){gh.remove();const t=ev.type==='pointerup'?document.elementFromPoint(ev.clientX,ev.clientY):null;const s=t&&t.closest('.slot');
+  if(gh){gh.remove();const t=ev.type==='pointerup'?document.elementFromPoint(ev.clientX,ev.clientY):null,s=t&&t.closest('.slot');
    if(s)put(src,s.dataset.k);else if(src.type==='slot'&&t&&t.closest('#panel')){delete pick[src.k];save();draw();list()}
    const stop=c=>c.stopPropagation();window.addEventListener('click',stop,true);setTimeout(()=>window.removeEventListener('click',stop,true),0)}
   else if(src.type==='list'&&ev.type==='pointerup'&&cur&&!pk.classList.contains('used')){pick[cur]=src.id;save();
-   cur=Object.keys(SL).find(k=>SL[k][2]===SL[cur][2]&&!pick[k])||null;if(!cur){$('#q').hidden=true;$('#hint').textContent='Kliknij kolejną pozycję.'}draw();list()}};
+   cur=Object.keys(SL).find(k=>SL[k][2]===SL[cur][2]&&!pick[k])||null;if(!cur){$('#hint').textContent='Kliknij kolejną pozycję.'}draw();list()}};
  window.addEventListener('pointermove',mv,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)});
-$('#q').oninput=list;
 $('#send').onclick=async()=>{$('#send').disabled=true;try{const r=await fetch('/api/vote',{method:'POST',body:JSON.stringify(pick)});if(!r.ok)throw 0;$('#st').textContent='Dzięki za głos!';results()}catch(e){$('#st').textContent='Nie udało się wysłać głosu.';$('#send').disabled=false}};
 async function results(){try{const j=await(await fetch('/api/vote')).json();let h=`<h2>Wyniki (${j.total} głosów)</h2>`;
- for(const[g,n]of[['ST','Napastnicy'],['M','Pomocnicy'],['D','Obrońcy'],['GK','Bramkarz']]){const t=j.tally[g]||{};
- h+=`<h3>${n}</h3>`+Object.entries(t).sort((a,b)=>b[1]-a[1]).slice(0,{ST:3,M:3,D:4,GK:1}[g]).map(([id,c])=>`<div class="row"><span class="o">${c}</span><span class="m">${byId[id]?.n||id}</span></div>`).join('')}
+ for(const[g,n,m]of[['ST','Napastnicy',3],['M','Pomocnicy',3],['D','Obrońcy',4],['GK','Bramkarz',1]]){const t=Object.entries(j.tally[g]||{}).filter(([id])=>byId[id]).sort((a,b)=>b[1]-a[1]).slice(0,m);
+ if(t.length)h+=`<h3>${n}</h3><div class="rg">${t.map(([id,c])=>`<div class="rc">${img(byId[id],'')}<b>${c}</b></div>`).join('')}</div>`}
  $('#res').innerHTML=h}catch(e){}}
-fetch('players.json').then(r=>r.json()).then(d=>{P=d;d.forEach(p=>byId[p.id]=p);try{pick=JSON.parse(localStorage.fc27||'{}')}catch(e){}draw();results()});
+fetch('/api/cards').then(r=>r.json()).then(d=>{C=d;d.forEach(c=>byId[c.id]=c);
+ try{const p=JSON.parse(localStorage.fcpick||'{}');for(const k in p)if(SL[k]&&byId[p[k]])pick[k]=p[k]}catch(e){}draw();results()}).catch(()=>draw());
 </script></body></html>
