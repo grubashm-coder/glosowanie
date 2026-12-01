@@ -2,14 +2,13 @@
 <title>Panel admina</title><meta name="robots" content="noindex">
 <style>
 body{margin:0;background:#012e85;color:#fff;font:15px system-ui,sans-serif;padding:16px}main{max-width:900px;margin:0 auto}
-input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:0}button{background:#ffd54a;font-weight:700;cursor:pointer}button.d{background:#ff6b6b}
+html{color-scheme:light}input,select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #fff6;background:#fff;color:#111;-webkit-text-fill-color:#111;opacity:1;pointer-events:auto;user-select:text;-webkit-user-select:text}button{font:inherit;padding:8px 10px;border-radius:8px;border:0}input::placeholder{color:#667}button{background:#ffd54a;font-weight:700;cursor:pointer}button.d{background:#ff6b6b}
 .box{background:#ffffff1c;padding:14px;border-radius:10px;margin-bottom:14px}.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .it{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ffffff14;border-radius:10px;padding:8px;margin-top:8px}
 .it img{height:90px}.it input[type=text]{flex:1;min-width:140px}.it input[type=number]{width:70px}#msg{margin-left:6px;opacity:.9}
-</style></head><body><main>
-<h1>Panel admina</h1>
-<div id="login" class="box"><div class="bar"><input id="pw" type="password" placeholder="Hasło"><button id="go">Zaloguj</button><span id="lm"></span></div></div>
-<div id="app" hidden>
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}#login[hidden],#app[hidden]{display:none}.lg{display:flex;flex-direction:column;gap:12px;width:min(340px,100%);text-align:center;margin:0}.lg h2{margin:0}#lm{min-height:1.2em;color:#ffd54a}</style></head><body><main>
+<div id="login"><div class="box lg"><h2>Logowanie</h2><input id="pw" type="password" placeholder="Hasło" autofocus><button id="go">Zaloguj</button><span id="lm"></span></div></div>
+<div id="app" hidden><h1>Panel admina</h1>
  <div class="box"><b>Dodaj karty</b><p>Wybierz jeden lub wiele obrazków kart (najlepiej PNG/WebP z przezroczystymi rogami). Wszystkie dostaną wybraną grupę, nazwę możesz poprawić poniżej.</p>
  <div class="bar"><input id="f" type="file" accept="image/*" multiple>
  <select id="g"><option value="gk">Bramkarz</option><option value="def">Obrońca</option><option value="mid">Pomocnik</option><option value="att">Napastnik</option></select>
@@ -24,7 +23,7 @@ const api=(path,o={})=>fetch('/api/cards'+path,{...o,headers:{...(o.headers||{})
 async function enter(){const r=await api('/auth',{method:'POST'});
  if(!r.ok){$('#lm').textContent=(await r.json().catch(()=>({}))).error||'Błąd';return false}
  sessionStorage.pw=pw;$('#login').hidden=true;$('#app').hidden=false;load();return true}
-$('#go').onclick=()=>{pw=$('#pw').value;enter()};$('#pw').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+$('#go').onclick=()=>{pw=$('#pw').value;enter()};$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 if(pw)enter();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function load(){const c=await(await fetch('/api/cards')).json();$('#n').textContent=c.length;
